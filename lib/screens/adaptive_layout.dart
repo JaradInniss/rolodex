@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:rolodex/screens/contacts.dart';
 import 'contact_groups.dart';
 
 int largeScreenMinWidth = 600;
@@ -37,7 +38,7 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
           return _buildLargeScreenLayout();
         } else {
           // Is a small screen
-          return const ContactGroupsPage();
+          return const ContactsListPage(listId: 0);
         }
       }
     );
