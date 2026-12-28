@@ -1,6 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:rolodex/screens/contacts.dart';
 import 'contact_groups.dart';
+import 'contacts.dart';
 
 int largeScreenMinWidth = 600;
 
@@ -35,26 +35,36 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
 
         if (isLargeScreen) {
           // Is a large screen
-          return _buildLargeScreenLayout();
+          return _buildLargeScreenLayout(context);
         } else {
           // Is a small screen
-          return const ContactsListPage(listId: 0);
+          return const ContactGroupsPage();
         }
       }
     );
   }
 
-  /// This layout uses a Row to place the sidebar and details side-by-side. 
-  /// SafeArea ensures that the content doesn't overlap with system UI elements like the status bar.
-  Widget _buildLargeScreenLayout() {
+  /// This layout uses a Row to place the sidebar and details side-by-side.
+  Widget _buildLargeScreenLayout(BuildContext context) {
     return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.extraLightBackgroundGray,
+      // Same theme-aware background as the other screens.
+      backgroundColor: CupertinoColors.systemGroupedBackground,
+      // SafeArea keeps content away from notches on the left/right edges.
+      // Top/bottom are off because the nav bars already handle the status bar,
+      // and this lets them stretch all the way to the top of the screen.
       child: SafeArea(
+        top: false,
+        bottom: false,
         child: Row(
           children: [
-            const SizedBox(width: 320, child: Text('Sidebar')),  // A fixed-width sidebar (320 pixels) for contact groups.
-            Container(width: 1, color: CupertinoColors.separator),   // A 1-pixel divider between the panels.
-            const Expanded(child: Text('Details')),   // A details panel that uses an Expanded widget to take the remaining space.
+            SizedBox(
+              width: 320,
+              child: ContactGroupSidebar(selectedListId: selectedListId, onListSelected: _onContactListSelected)
+            ),  // A fixed-width sidebar (320 pixels) for contact groups.
+            // A 1-pixel divider between the panels. separator is a dynamic
+            // color, so resolveFrom(context) picks its light or dark version.
+            Container(width: 1, color: CupertinoColors.separator.resolveFrom(context)),
+            Expanded(child: ContactListDetails(listId: selectedListId)),   // A details panel that uses an Expanded widget to take the remaining space.
           ],
         )
       )
